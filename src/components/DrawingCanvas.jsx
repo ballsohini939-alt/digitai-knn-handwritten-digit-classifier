@@ -7,12 +7,25 @@ import {
 } from "react";
 import { Eraser, RotateCcw } from "lucide-react";
 
-const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
+const DrawingCanvas = forwardRef(function DrawingCanvas(
+  {
+    subtitle = "Write a single digit between 0 and 9",
+    placeholderSymbol = "8",
+    placeholderText = "Draw your digit here",
+    onDrawingChange,
+  },
+  ref
+) {
   const canvasRef = useRef(null);
   const historyRef = useRef([]);
   const drawingRef = useRef(false);
   const lastPointRef = useRef(null);
   const [hasDrawing, setHasDrawing] = useState(false);
+
+  function setDrawingState(next) {
+    setHasDrawing(next);
+    onDrawingChange?.(next);
+  }
 
   function getContext() {
     return canvasRef.current?.getContext("2d");
@@ -33,7 +46,7 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
         break;
       }
     }
-    setHasDrawing(found);
+    setDrawingState(found);
   }
 
   function clearCanvas() {
@@ -43,7 +56,7 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     historyRef.current = [];
-    setHasDrawing(false);
+    setDrawingState(false);
   }
 
   function undoStroke() {
@@ -57,12 +70,12 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
   }
 
   useImperativeHandle(ref, () => ({
-  clear: clearCanvas,
-  undo: undoStroke,
-  hasDrawing: () => hasDrawing,
-  getImage: () => canvasRef.current?.toDataURL("image/png"),
-  getCanvas: () => canvasRef.current,
-}));
+    clear: clearCanvas,
+    undo: undoStroke,
+    hasDrawing: () => hasDrawing,
+    getImage: () => canvasRef.current?.toDataURL("image/png"),
+    getCanvas: () => canvasRef.current,
+  }));
 
   function getCanvasPoint(event) {
     const canvas = canvasRef.current;
@@ -104,7 +117,7 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
     ctx.fillStyle = "#ffffff";
     ctx.fill();
 
-    setHasDrawing(true);
+    setDrawingState(true);
   }
 
   function draw(event) {
@@ -138,9 +151,8 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
       <div className="drawing-card-header">
         <div>
           <h3>Drawing canvas</h3>
-          <p>Write a single digit between 0 and 9</p>
+          <p>{subtitle}</p>
         </div>
-        <span className="canvas-size">280 × 280 PX</span>
       </div>
 
       <div className="canvas-stage">
@@ -158,8 +170,10 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
           />
           {!hasDrawing && (
             <div className="canvas-placeholder">
-              <span className="placeholder-digit">8</span>
-              <span>Draw your digit here</span>
+              <span className="placeholder-digit" aria-hidden="true">
+                {placeholderSymbol}
+              </span>
+              <span>{placeholderText}</span>
             </div>
           )}
         </div>
@@ -167,15 +181,24 @@ const DrawingCanvas = forwardRef(function DrawingCanvas(_, ref) {
 
       <div className="canvas-controls">
         <span className={`canvas-status ${hasDrawing ? "is-drawn" : ""}`}>
-          <span />
-          {hasDrawing ? "Digit detected on canvas" : "Canvas is empty"}
+          {hasDrawing ? "Ready to recognize" : "Canvas is empty"}
         </span>
         <div className="canvas-actions">
-          <button className="canvas-action" onClick={undoStroke} disabled={!hasDrawing}>
-            <RotateCcw size={14} /> Undo
+          <button
+            type="button"
+            className="canvas-action"
+            onClick={undoStroke}
+            disabled={!hasDrawing}
+          >
+            <RotateCcw size={14} aria-hidden="true" /> Undo
           </button>
-          <button className="canvas-action clear-action" onClick={clearCanvas} disabled={!hasDrawing}>
-            <Eraser size={14} /> Clear
+          <button
+            type="button"
+            className="canvas-action clear-action"
+            onClick={clearCanvas}
+            disabled={!hasDrawing}
+          >
+            <Eraser size={14} aria-hidden="true" /> Clear
           </button>
         </div>
       </div>

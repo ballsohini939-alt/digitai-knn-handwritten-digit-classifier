@@ -1,4 +1,4 @@
-﻿
+
 export function preprocessCanvas(canvas) {
   if (!canvas) {
     throw new Error("Drawing canvas not found.");
@@ -124,7 +124,7 @@ export function preprocessCanvas(canvas) {
 }
 
 
-export function preprocessCameraCanvas(canvas) {
+export function binarizeCameraCanvas(canvas) {
   if (!canvas) {
     throw new Error("Camera image not found.");
   }
@@ -227,5 +227,9 @@ export function preprocessCameraCanvas(canvas) {
 
   maskContext.putImageData(mask, 0, 0);
 
-  return preprocessCanvas(maskCanvas);
+  return maskCanvas;
+}
+
+export function preprocessCameraCanvas(canvas) {
+  return preprocessCanvas(binarizeCameraCanvas(canvas));
 }
